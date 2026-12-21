@@ -39,23 +39,32 @@ theme.inject(st)
 
 @st.cache_data(show_spinner=False)
 def load_data():
-    return json.loads((ART / "app_data.json").read_text())
+    return json.loads(resolve_artifact("app_data", ".json").read_text())
 
 
 @st.cache_resource(show_spinner=False)
 def load_preprocessor():
-    return joblib.load(ART / "preprocess.joblib")
+    return joblib.load(resolve_artifact("preprocess"))
+
+
+def resolve_artifact(stem: str, suffix: str = ".joblib") -> Path:
+    """Exact name first, then any suffixed copy (the web uploader duplicates names)."""
+    exact = ART / f"{stem}{suffix}"
+    if exact.exists():
+        return exact
+    candidates = sorted(ART.glob(f"{stem}*{suffix}"), key=lambda path: path.stat().st_size)
+    return candidates[0] if candidates else exact
 
 
 def artifact_exists(model_key: str) -> bool:
-    return (ART / f"{model_key}.joblib").exists() or bool(
+    return resolve_artifact(model_key).exists() or bool(
         sorted(ART.glob(f"{model_key}.part-*"))
     )
 
 
 @st.cache_resource(show_spinner=False)
 def load_model(model_key: str):
-    single = ART / f"{model_key}.joblib"
+    single = resolve_artifact(model_key)
     if single.exists():
         return joblib.load(single)
     parts = sorted(ART.glob(f"{model_key}.part-*"))
