@@ -1,8 +1,8 @@
-streamlit>=1.40
+streamlit
 scikit-learn==1.7.2
-xgboost>=2.1
-lightgbm>=4.5
-pandas>=2.2
-numpy>=2.0
-plotly>=5.24
-joblib>=1.4
+xgboost
+lightgbm
+pandas
+numpy
+plotly
+joblib
