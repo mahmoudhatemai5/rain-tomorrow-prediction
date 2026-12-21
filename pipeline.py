@@ -14,8 +14,28 @@ import pandas as pd
 CATEGORICAL_COLUMNS = ["Location", "WindGustDir", "WindDir9am", "WindDir3pm", "RainToday"]
 
 
+def _repair_imputers(prep: dict) -> None:
+    """Make pickled imputers tolerant of scikit-learn version differences.
+
+    scikit-learn stores the imputation dtype in a private attribute whose name
+    has changed between releases, so a pipeline pickled with one version can
+    fail to transform under another. Rebuild it from statistics_ when missing.
+    """
+    groups = (
+        prep.get("numeric_imputers") or {},
+        prep.get("categorical_imputers") or {},
+    )
+    for group in groups:
+        for imputer in group.values():
+            if not hasattr(imputer, "_fill_dtype"):
+                stats = getattr(imputer, "statistics_", None)
+                if stats is not None:
+                    imputer._fill_dtype = np.asarray(stats).dtype
+
+
 def build_feature_frame(values: dict, prep: dict) -> pd.DataFrame:
     """Turn one raw observation into the exact 116-column matrix the models saw."""
+    _repair_imputers(prep)
     row = dict(values)
     cloud_am, cloud_pm = row.get("Cloud9am"), row.get("Cloud3pm")
     if pd.isna(cloud_am) or pd.isna(cloud_pm):
