@@ -117,81 +117,84 @@ with tab_forecast:
     left, right = st.columns([1.65, 1], gap="large")
 
     with left:
-        location = st.selectbox(
-            "Weather station",
-            options["locations"],
-            index=options["locations"].index("Sydney"),
-            help="Defaults below are the station's historical medians.",
-        )
-        station = defaults[location]
-        num = station["numeric"]
-        cat = station["categorical"]
-        key = location.replace(" ", "_")
-
-        def number(field: str, label: str, step: float = 0.1, suffix: str = "") -> float:
-            bounds = options["numeric_ranges"][field]
-            return st.number_input(
-                label,
-                min_value=float(round(bounds["min"] - 1, 1)),
-                max_value=float(round(bounds["max"] + 1, 1)),
-                value=float(round(num.get(field, bounds["median"]), 1)),
-                step=step,
-                format="%.1f",
-                key=f"{field}_{key}",
-                help=suffix or None,
+        with st.form("forecast_form"):
+            location = st.selectbox(
+                "Weather station",
+                options["locations"],
+                index=options["locations"].index("Sydney"),
+                help="Defaults below are the station's historical medians.",
             )
+            station = defaults[location]
+            num = station["numeric"]
+            cat = station["categorical"]
+            key = location.replace(" ", "_")
 
-        with st.expander("Temperature", expanded=True):
-            c1, c2 = st.columns(2)
-            with c1:
-                min_temp = number("MinTemp", "Minimum temperature (°C)")
-                temp9 = number("Temp9am", "Temperature at 9 am (°C)")
-            with c2:
-                max_temp = number("MaxTemp", "Maximum temperature (°C)")
-                temp3 = number("Temp3pm", "Temperature at 3 pm (°C)")
+            def number(field: str, label: str, step: float = 0.1) -> float:
+                bounds = options["numeric_ranges"][field]
+                return st.number_input(
+                    label,
+                    min_value=float(round(bounds["min"] - 1, 1)),
+                    max_value=float(round(bounds["max"] + 1, 1)),
+                    value=float(round(num.get(field, bounds["median"]), 1)),
+                    step=step,
+                    format="%.1f",
+                    key=f"{field}_{key}",
+                )
 
-        with st.expander("Moisture and cloud", expanded=True):
-            c1, c2 = st.columns(2)
-            with c1:
-                humidity9 = number("Humidity9am", "Humidity at 9 am (%)")
-                cloud9 = number("Cloud9am", "Cloud cover at 9 am (oktas)")
-            with c2:
-                humidity3 = number("Humidity3pm", "Humidity at 3 pm (%)")
-                cloud3 = number("Cloud3pm", "Cloud cover at 3 pm (oktas)")
+            with st.expander("Temperature", expanded=True):
+                c1, c2 = st.columns(2)
+                with c1:
+                    min_temp = number("MinTemp", "Minimum temperature (°C)")
+                    temp9 = number("Temp9am", "Temperature at 9 am (°C)")
+                with c2:
+                    max_temp = number("MaxTemp", "Maximum temperature (°C)")
+                    temp3 = number("Temp3pm", "Temperature at 3 pm (°C)")
 
-        with st.expander("Wind", expanded=False):
-            c1, c2 = st.columns(2)
-            with c1:
-                gust_dir = st.selectbox("Strongest gust direction", options["wind_directions"],
-                                        index=options["wind_directions"].index(cat["WindGustDir"]),
-                                        key=f"gustdir_{key}")
-                gust_speed = number("WindGustSpeed", "Strongest gust speed (km/h)")
-                wind9_dir = st.selectbox("Wind direction at 9 am", options["wind_directions"],
-                                         index=options["wind_directions"].index(cat["WindDir9am"]),
-                                         key=f"wind9dir_{key}")
-                wind9 = number("WindSpeed9am", "Wind speed at 9 am (km/h)")
-            with c2:
-                wind3_dir = st.selectbox("Wind direction at 3 pm", options["wind_directions"],
-                                         index=options["wind_directions"].index(cat["WindDir3pm"]),
-                                         key=f"wind3dir_{key}")
-                wind3 = number("WindSpeed3pm", "Wind speed at 3 pm (km/h)")
+            with st.expander("Moisture and cloud", expanded=True):
+                c1, c2 = st.columns(2)
+                with c1:
+                    humidity9 = number("Humidity9am", "Humidity at 9 am (%)")
+                    cloud9 = number("Cloud9am", "Cloud cover at 9 am (oktas)")
+                with c2:
+                    humidity3 = number("Humidity3pm", "Humidity at 3 pm (%)")
+                    cloud3 = number("Cloud3pm", "Cloud cover at 3 pm (oktas)")
 
-        with st.expander("Pressure, sunshine and rainfall", expanded=False):
-            c1, c2 = st.columns(2)
-            with c1:
-                pressure9 = number("Pressure9am", "Pressure at 9 am (hPa)")
-                sunshine = number("Sunshine", "Sunshine hours")
-                rainfall = number("Rainfall", "Rainfall today (mm)")
-            with c2:
-                pressure3 = number("Pressure3pm", "Pressure at 3 pm (hPa)")
-                evaporation = number("Evaporation", "Evaporation (mm)")
+            with st.expander("Wind", expanded=False):
+                c1, c2 = st.columns(2)
+                with c1:
+                    gust_dir = st.selectbox("Strongest gust direction", options["wind_directions"],
+                                            index=options["wind_directions"].index(cat["WindGustDir"]),
+                                            key=f"gustdir_{key}")
+                    gust_speed = number("WindGustSpeed", "Strongest gust speed (km/h)")
+                    wind9_dir = st.selectbox("Wind direction at 9 am", options["wind_directions"],
+                                             index=options["wind_directions"].index(cat["WindDir9am"]),
+                                             key=f"wind9dir_{key}")
+                    wind9 = number("WindSpeed9am", "Wind speed at 9 am (km/h)")
+                with c2:
+                    wind3_dir = st.selectbox("Wind direction at 3 pm", options["wind_directions"],
+                                             index=options["wind_directions"].index(cat["WindDir3pm"]),
+                                             key=f"wind3dir_{key}")
+                    wind3 = number("WindSpeed3pm", "Wind speed at 3 pm (km/h)")
 
-        rain_today = st.radio("Did it rain today?", options["rain_today"],
-                              index=options["rain_today"].index(cat["RainToday"]),
-                              horizontal=True, key=f"raintoday_{key}")
+            with st.expander("Pressure, sunshine and rainfall", expanded=False):
+                c1, c2 = st.columns(2)
+                with c1:
+                    pressure9 = number("Pressure9am", "Pressure at 9 am (hPa)")
+                    sunshine = number("Sunshine", "Sunshine hours")
+                    rainfall = number("Rainfall", "Rainfall today (mm)")
+                with c2:
+                    pressure3 = number("Pressure3pm", "Pressure at 3 pm (hPa)")
+                    evaporation = number("Evaporation", "Evaporation (mm)")
 
-        model_choice = st.selectbox("Scoring model", selectable, index=0,
-                                    help="All three models share the same preprocessing.")
+            rain_today = st.radio("Did it rain today?", options["rain_today"],
+                                  index=options["rain_today"].index(cat["RainToday"]),
+                                  horizontal=True, key=f"raintoday_{key}")
+
+            model_choice = st.selectbox(
+                "Scoring model", selectable, index=0,
+                help="All three models share the same preprocessing.",
+            )
+            submitted = st.form_submit_button("Predict")
 
     values = {
         "Location": location,
@@ -217,46 +220,67 @@ with tab_forecast:
         "RainToday": rain_today,
     }
 
-    with right:
-        with st.spinner("Scoring the observation…"):
-            frame = build_feature_frame(values, prep)
-            model = load_model(MODEL_KEYS[model_choice])
-            probability = float(model.predict_proba(frame)[0, 1])
-        band_label, band = risk_band(probability)
-        st.markdown(
-            f"""
-            <div class="glass result">
-              <div class="label">Chance of rain tomorrow</div>
-              <div class="value {band}">{probability*100:.1f}%</div>
-              <div class="band {band}">{band_label}</div>
-              <div class="track"><span class="{band}" style="width:{min(probability*100,100):.1f}%"></span></div>
-              <div class="meta">
-                Scored by <b>{model_choice}</b> · ROC-AUC {metrics[model_choice]['roc_auc']:.3f}<br>
-                {MODEL_BLURB[model_choice]}
-              </div>
-            </div>
-            """,
-            unsafe_allow_html=True,
-        )
+    if submitted:
+        st.session_state["forecast"] = {"values": values, "model": model_choice}
 
-        rows = []
-        for name in MODEL_ORDER:
-            if name == model_choice:
-                prob = probability
-            else:
-                try:
-                    prob = float(load_model(MODEL_KEYS[name]).predict_proba(frame)[0, 1])
-                except FileNotFoundError:
-                    continue
-            rows.append({"Model": name, "Rain probability": f"{prob*100:.1f}%"})
-        st.markdown('<div class="divider"></div>', unsafe_allow_html=True)
-        st.markdown('<div class="section-title">All models on this <span>observation</span></div>',
-                    unsafe_allow_html=True)
-        st.dataframe(pd.DataFrame(rows), hide_index=True, use_container_width=True)
-        st.caption(
-            "Every input is required by the notebook's feature set. Missing readings in the "
-            "original data are imputed with the training medians."
-        )
+    active = st.session_state.get("forecast")
+
+    with right:
+        if not active:
+            st.markdown(
+                """
+                <div class="glass result">
+                  <div class="label">Chance of rain tomorrow</div>
+                  <div class="value" style="color:#8ad9ff">--</div>
+                  <div class="meta" style="margin-top:14px">
+                    Set the observation on the left and press <b>Predict</b>.<br>
+                    The forecast is scored by the model you choose there.
+                  </div>
+                </div>
+                """,
+                unsafe_allow_html=True,
+            )
+        else:
+            picked_model = active["model"]
+            with st.spinner("Scoring the observation…"):
+                frame = build_feature_frame(active["values"], prep)
+                model = load_model(MODEL_KEYS[picked_model])
+                probability = float(model.predict_proba(frame)[0, 1])
+            band_label, band = risk_band(probability)
+            st.markdown(
+                f"""
+                <div class="glass result">
+                  <div class="label">Chance of rain tomorrow</div>
+                  <div class="value {band}">{probability*100:.1f}%</div>
+                  <div class="band {band}">{band_label}</div>
+                  <div class="track"><span class="{band}" style="width:{min(probability*100,100):.1f}%"></span></div>
+                  <div class="meta">
+                    Scored by <b>{picked_model}</b> · ROC-AUC {metrics[picked_model]['roc_auc']:.3f}<br>
+                    {MODEL_BLURB[picked_model]}
+                  </div>
+                </div>
+                """,
+                unsafe_allow_html=True,
+            )
+
+            rows = []
+            for name in MODEL_ORDER:
+                if name == picked_model:
+                    prob = probability
+                else:
+                    try:
+                        prob = float(load_model(MODEL_KEYS[name]).predict_proba(frame)[0, 1])
+                    except FileNotFoundError:
+                        continue
+                rows.append({"Model": name, "Rain probability": f"{prob*100:.1f}%"})
+            st.markdown('<div class="divider"></div>', unsafe_allow_html=True)
+            st.markdown('<div class="section-title">All models on this <span>observation</span></div>',
+                        unsafe_allow_html=True)
+            st.dataframe(pd.DataFrame(rows), hide_index=True, use_container_width=True)
+            st.caption(
+                "Every input is required by the notebook's feature set. Missing readings in the "
+                "original data are imputed with the training medians."
+            )
 
 # ------------------------------------------------------------------------- models
 with tab_models:
