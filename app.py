@@ -56,25 +56,32 @@ def resolve_artifact(stem: str, suffix: str = ".joblib") -> Path:
     return candidates[0] if candidates else exact
 
 
+RF_PARTS = 4  # the forest is stored as four uploaded parts
+
+
 def artifact_exists(model_key: str) -> bool:
-    return resolve_artifact(model_key).exists() or bool(
-        sorted(ART.glob(f"{model_key}.part-*"))
-    )
+    """True only when every piece of the artifact is present."""
+    if resolve_artifact(model_key).exists():
+        return True
+    return len(sorted(ART.glob(f"{model_key}.part-*"))) >= RF_PARTS
 
 
 @st.cache_resource(show_spinner=False)
 def load_model(model_key: str):
-    single = resolve_artifact(model_key)
-    if single.exists():
-        return joblib.load(single)
-    parts = sorted(ART.glob(f"{model_key}.part-*"))
-    if parts:
-        buffer = io.BytesIO()
-        for part in parts:
-            buffer.write(part.read_bytes())
-        buffer.seek(0)
-        return joblib.load(buffer)
-    raise FileNotFoundError(f"artifact for {model_key} is missing")
+    try:
+        single = resolve_artifact(model_key)
+        if single.exists():
+            return joblib.load(single)
+        parts = sorted(ART.glob(f"{model_key}.part-*"))
+        if parts:
+            buffer = io.BytesIO()
+            for part in parts:
+                buffer.write(part.read_bytes())
+            buffer.seek(0)
+            return joblib.load(buffer)
+    except Exception:
+        return None
+    return None
 
 
 data = load_data()
@@ -268,10 +275,10 @@ with tab_forecast:
                 if name == picked_model:
                     prob = probability
                 else:
-                    try:
-                        prob = float(load_model(MODEL_KEYS[name]).predict_proba(frame)[0, 1])
-                    except FileNotFoundError:
+                    other = load_model(MODEL_KEYS[name])
+                    if other is None:
                         continue
+                    prob = float(other.predict_proba(frame)[0, 1])
                 rows.append({"Model": name, "Rain probability": f"{prob*100:.1f}%"})
             st.markdown('<div class="divider"></div>', unsafe_allow_html=True)
             st.markdown('<div class="section-title">All models on this <span>observation</span></div>',
