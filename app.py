@@ -16,6 +16,7 @@ import pandas as pd
 import plotly.graph_objects as go
 import streamlit as st
 
+import eda
 import theme
 from pipeline import build_feature_frame, risk_band
 
@@ -129,8 +130,8 @@ st.markdown(
     unsafe_allow_html=True,
 )
 
-tab_forecast, tab_models, tab_drivers, tab_insights = st.tabs(
-    ["Forecast", "Model comparison", "Feature importance", "Insights"]
+tab_forecast, tab_models, tab_drivers, tab_insights, tab_eda = st.tabs(
+    ["Forecast", "Model comparison", "Feature importance", "Insights", "Data explorer"]
 )
 
 # ----------------------------------------------------------------------- forecast
@@ -472,6 +473,10 @@ with tab_insights:
         """,
         unsafe_allow_html=True,
     )
+
+# -------------------------------------------------------------------- data explorer
+with tab_eda:
+    eda.render(st)
 
 st.markdown(
     f"""
