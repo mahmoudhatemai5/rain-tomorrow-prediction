@@ -50,8 +50,6 @@ def _year_line(rows: list[dict], label: str, title: str, color: str) -> go.Figur
         mode="lines+markers",
         line=dict(color=color, width=3),
         marker=dict(size=7, color="#eaf5ff", line=dict(color=color, width=2)),
-        fill="tozeroy",
-        fillcolor="rgba(79,214,255,0.08)",
         hovertemplate="%{x}<br>" + label + " %{y:.2f}<extra></extra>",
     ))
     fig = _finish(fig, title, 320)
@@ -230,8 +228,7 @@ def build_figures(data: dict) -> list[dict]:
         marker=dict(size=4, color="rgba(255,209,102,0.55)", line=dict(width=0)),
         hovertemplate="%{x:.1f} °C<br>%{y:.0f}% humidity<extra>Rain</extra>",
     ))
-    scatter_fig.update_layout(showlegend=True, legend=dict(orientation="h", y=1.0, yanchor="bottom",
-                                                          x=1, xanchor="right"))
+    scatter_fig.update_layout(showlegend=True)
     scatter_fig = _finish(scatter_fig, "Temperature vs humidity · 5,000-day sample", 420)
 
     rain_scatter = data["scatter_temp_rainfall"]
@@ -247,8 +244,7 @@ def build_figures(data: dict) -> list[dict]:
         line=dict(color=theme.DANGER, width=3),
         hovertemplate="fit: %{y:.2f} mm<extra></extra>",
     ))
-    reg_fig.update_layout(showlegend=True, legend=dict(orientation="h", y=1.0, yanchor="bottom",
-                                                      x=1, xanchor="right"))
+    reg_fig.update_layout(showlegend=True)
     reg_fig = _finish(reg_fig, "Temperature vs rainfall · 5,000-day sample", 420)
 
     relationships = [
